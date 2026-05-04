@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KŌHI — Premium Artisan Coffee</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Josefin+Sans:wght@200;300;400;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#F5EFE0;--warm-white:#FAF7F2;--dark:#0E0C08;--espresso:#1C1410;--roast:#2E1F0F;
+  --gold:#C9A84C;--gold-light:#E8C97A;--muted:#8B7355;--text-body:#3D2B1A;
+  --border:rgba(201,168,76,0.25);--shadow:rgba(14,12,8,0.7);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Josefin Sans',sans-serif;background:var(--dark);color:var(--cream);overflow-x:hidden;cursor:none;margin:0}
+
+/* CURSOR */
+.cursor{position:fixed;top:0;left:0;width:10px;height:10px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.12s ease}
+.cursor-ring{position:fixed;top:0;left:0;width:36px;height:36px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:0.4;transition:transform 0.35s cubic-bezier(.17,.67,.35,1.2)}
+
+/* NAVBAR */
+nav{position:fixed;top:0;left:0;width:100%;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:1.4rem 4rem;transition:all 0.4s ease}
+nav.scrolled{background:rgba(14,12,8,0.95);backdrop-filter:blur(16px);padding:1rem 4rem;border-bottom:1px solid var(--border)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;letter-spacing:0.35em;color:var(--gold);text-decoration:none;cursor:none}
+.nav-logo em{font-style:italic}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--cream);text-decoration:none;opacity:0.7;transition:all 0.2s;cursor:none}
+.nav-links a:hover{opacity:1;color:var(--gold)}
+.nav-cta{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);padding:0.6rem 1.5rem;text-decoration:none;transition:all 0.3s;cursor:none}
+.nav-cta:hover{background:var(--gold);color:var(--dark)}
+
+/* HERO */
+#hero{min-height:100vh;position:relative;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:0 4rem}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg img{width:100%;height:100%;object-fit:cover;filter:brightness(0.25) saturate(0.8)}
+.hero-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(135deg,rgba(14,12,8,0.92) 0%,rgba(46,31,15,0.75) 50%,rgba(14,12,8,0.4) 100%)}
+.hero-content{position:relative;z-index:2;max-width:680px}
+.hero-eyebrow{font-size:0.65rem;letter-spacing:0.35em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;opacity:0;animation:fadeUp 0.8s 0.2s forwards}
+.hero-eyebrow::before{content:'';display:block;width:40px;height:1px;background:var(--gold)}
+.hero-title{font-family:'DM Serif Display',serif;font-size:clamp(3.5rem,7vw,6.5rem);line-height:0.95;color:var(--cream);margin-bottom:1.5rem;opacity:0;animation:fadeUp 0.9s 0.4s forwards}
+.hero-title em{color:var(--gold);font-style:italic;display:block}
+.hero-subtitle{font-size:0.85rem;letter-spacing:0.05em;line-height:1.9;color:var(--cream);opacity:0;max-width:460px;animation:fadeUp 0.9s 0.6s forwards}
+.hero-actions{display:flex;gap:1.5rem;align-items:center;margin-top:3rem;opacity:0;animation:fadeUp 0.9s 0.8s forwards}
+.btn-primary{background:var(--gold);color:var(--dark);font-family:'Josefin Sans',sans-serif;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;padding:1rem 2.5rem;text-decoration:none;cursor:none;transition:all 0.3s;display:inline-block}
+.btn-primary:hover{background:var(--gold-light);transform:translateY(-2px);box-shadow:0 12px 40px rgba(201,168,76,0.3)}
+.btn-ghost{font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--cream);text-decoration:none;cursor:none;opacity:0.6;display:flex;align-items:center;gap:0.8rem;transition:all 0.3s}
+.btn-ghost::after{content:'→';transition:transform 0.3s}
+.btn-ghost:hover{opacity:1;gap:1.2rem}
+.btn-ghost:hover::after{transform:translateX(4px)}
+.hero-scroll{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.5rem;font-size:0.6rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--muted);z-index:2;opacity:0;animation:fadeIn 1s 1.5s forwards}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--gold),transparent);animation:scrollPulse 2s infinite}
+
+/* FLOATING BEANS */
+.floating-beans{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.bean{position:absolute;border-radius:50%;animation:floatBean linear infinite}
+@keyframes floatBean{
+  0%{transform:translateY(100vh) rotate(0deg);opacity:0}
+  10%{opacity:1}
+  90%{opacity:0.5}
+  100%{transform:translateY(-100px) rotate(720deg);opacity:0}
+}
+
+/* STATS BAR */
+.stats-bar{background:var(--espresso);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:2rem 4rem;display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:2rem}
+.stat-item{text-align:center}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:2.5rem;color:var(--gold);font-weight:300}
+.stat-label{font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--muted);margin-top:0.25rem}
+
+/* SECTION COMMONS */
+section{padding:6rem 4rem}
+.section-eyebrow{font-size:0.6rem;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;display:flex;align-items:center;gap:1rem}
+.section-eyebrow::before{content:'';width:30px;height:1px;background:var(--gold)}
+.section-title{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4.5vw,3.5rem);line-height:1.1;color:var(--cream);margin-bottom:1.5rem}
+.section-title em{color:var(--gold);font-style:italic}
+
+/* PRODUCTS */
+#products{background:var(--espresso)}
+.products-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2rem;flex-wrap:wrap;gap:2rem}
+.products-intro{max-width:420px}
+.products-desc{font-size:0.82rem;line-height:1.9;color:var(--cream);opacity:0.6}
+.tab-filter{display:flex;gap:0;margin-bottom:3rem;border:1px solid var(--border)}
+.tab-btn{flex:1;padding:0.8rem;background:transparent;border:none;border-right:1px solid var(--border);color:var(--cream);font-family:'Josefin Sans',sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;cursor:none;transition:all 0.3s;opacity:0.5}
+.tab-btn:last-child{border-right:none}
+.tab-btn.active{background:var(--gold);color:var(--dark);opacity:1}
+.tab-btn:hover:not(.active){opacity:0.8;background:rgba(201,168,76,0.08)}
+.products-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.product-card{background:var(--roast);position:relative;overflow:hidden;transition:transform 0.4s cubic-bezier(.22,1,.36,1);cursor:none}
+.product-card:hover{transform:translateY(-8px);z-index:2;box-shadow:0 30px 80px rgba(0,0,0,0.6)}
+.product-card:hover .product-img img{transform:scale(1.1)}
+.product-card:hover .product-overlay{opacity:1}
+.product-img{aspect-ratio:3/4;overflow:hidden;background:var(--dark);position:relative}
+.product-img img{width:100%;height:100%;object-fit:cover;transition:transform 0.7s ease;display:block}
+.product-overlay{position:absolute;inset:0;background:rgba(14,12,8,0.65);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.4s}
+.product-overlay-btn{border:1px solid var(--gold);color:var(--gold);background:transparent;font-family:'Josefin Sans',sans-serif;font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;padding:0.8rem 2rem;cursor:none;transition:all 0.3s}
+.product-overlay-btn:hover{background:var(--gold);color:var(--dark)}
+.product-badge{position:absolute;top:1rem;left:1rem;font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;background:var(--gold);color:var(--dark);padding:0.3rem 0.7rem;z-index:3}
+.product-info{padding:1.5rem}
+.product-origin{font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);opacity:0.8;margin-bottom:0.4rem}
+.product-name{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--cream);margin-bottom:0.5rem;line-height:1.2}
+.roast-indicator{display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem}
+.roast-bar{flex:1;height:3px;background:rgba(201,168,76,0.15);border-radius:2px;overflow:hidden}
+.roast-fill{height:100%;background:linear-gradient(to right,var(--gold-light),var(--gold));border-radius:2px;transition:width 0.6s ease}
+.roast-label{font-size:0.55rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted)}
+.product-desc{font-size:0.72rem;line-height:1.8;color:var(--cream);opacity:0.55;margin-bottom:1.2rem}
+.product-footer{display:flex;justify-content:space-between;align-items:center}
+.product-price{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--gold)}
+.product-price sub{font-size:0.7rem;vertical-align:super}
+.product-tags{display:flex;gap:0.4rem;flex-wrap:wrap}
+.product-tag{font-size:0.55rem;letter-spacing:0.15em;text-transform:uppercase;border:1px solid var(--border);color:var(--muted);padding:0.2rem 0.5rem}
+
+/* ORIGINS */
+#origins{background:linear-gradient(to bottom,var(--espresso),var(--dark))}
+.origins-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:3rem}
+.origin-card{position:relative;overflow:hidden;border:1px solid var(--border);cursor:none;transition:all 0.4s}
+.origin-card:hover{border-color:var(--gold);transform:translateY(-4px)}
+.origin-card:hover img{transform:scale(1.08)}
+.origin-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;transition:transform 0.7s ease;filter:brightness(0.7) saturate(0.8)}
+.origin-card:hover img{filter:brightness(0.8) saturate(1)}
+.origin-info{padding:1.2rem}
+.origin-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--cream);margin-bottom:0.3rem}
+.origin-region{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);opacity:0.8;margin-bottom:0.6rem}
+.origin-desc{font-size:0.72rem;line-height:1.7;color:var(--cream);opacity:0.5}
+.origin-elevation{display:flex;align-items:center;gap:0.5rem;margin-top:0.8rem;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted)}
+.origin-elevation::before{content:'▲';color:var(--gold);font-size:0.5rem}
+
+/* PROCESS */
+#process{background:var(--dark);display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.process-img-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;border-radius:2px;overflow:hidden;aspect-ratio:1}
+.process-img-grid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.6s ease}
+.process-img-grid div:hover img{transform:scale(1.05)}
+.process-img-grid div{overflow:hidden;position:relative}
+.process-img-label{position:absolute;bottom:0.8rem;left:0.8rem;font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;background:rgba(14,12,8,0.8);color:var(--gold);padding:0.25rem 0.6rem;backdrop-filter:blur(4px)}
+.process-steps{display:flex;flex-direction:column;gap:1.5rem}
+.process-step{display:flex;gap:1.5rem;align-items:flex-start;padding:1.5rem;border:1px solid transparent;transition:all 0.3s;cursor:none}
+.process-step:hover{border-color:var(--border);background:rgba(201,168,76,0.03)}
+.step-num{font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--gold);opacity:0.25;line-height:1;flex-shrink:0;width:2rem;text-align:center}
+.step-content h4{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--cream);margin-bottom:0.4rem}
+.step-content p{font-size:0.75rem;line-height:1.8;color:var(--cream);opacity:0.5}
+
+/* TESTIMONIALS */
+#testimonials{background:var(--espresso);text-align:center}
+.testimonials-header{margin-bottom:4rem}
+.testimonials-track{display:flex;gap:2rem;overflow-x:auto;padding-bottom:1rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.testimonials-track::-webkit-scrollbar{display:none}
+.testimonial-card{flex-shrink:0;width:340px;background:var(--roast);padding:2.5rem;border:1px solid var(--border);text-align:left;transition:transform 0.3s;cursor:none}
+.testimonial-card:hover{transform:translateY(-4px);border-color:rgba(201,168,76,0.45)}
+.testimonial-stars{color:var(--gold);font-size:0.8rem;letter-spacing:0.2em;margin-bottom:1rem}
+.testimonial-text{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-style:italic;line-height:1.7;color:var(--cream);margin-bottom:1.5rem;opacity:0.85}
+.testimonial-author{display:flex;align-items:center;gap:1rem}
+.testimonial-avatar{width:40px;height:40px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--dark);font-weight:600}
+.testimonial-name{font-size:0.72rem;letter-spacing:0.1em;color:var(--cream)}
+.testimonial-role{font-size:0.6rem;color:var(--muted);letter-spacing:0.1em}
+
+/* SUBSCRIPTION */
+#subscription{background:var(--dark)}
+.subscription-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:4rem}
+.sub-plan{border:1px solid var(--border);padding:2.5rem;position:relative;transition:all 0.3s;cursor:none}
+.sub-plan:hover{border-color:var(--gold);background:rgba(201,168,76,0.03)}
+.sub-plan.featured{border-color:var(--gold);background:rgba(201,168,76,0.05)}
+.sub-plan.featured::before{content:'POPULER';position:absolute;top:-1px;right:2rem;background:var(--gold);color:var(--dark);font-size:0.55rem;letter-spacing:0.2em;padding:0.3rem 0.7rem}
+.sub-plan-name{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--cream);margin-bottom:0.3rem}
+.sub-plan-weight{font-size:0.65rem;letter-spacing:0.2em;color:var(--muted);margin-bottom:1.5rem}
+.sub-plan-price{font-family:'Cormorant Garamond',serif;font-size:2.8rem;color:var(--gold);line-height:1}
+.sub-plan-price small{font-size:1rem;opacity:0.6}
+.sub-plan-freq{font-size:0.62rem;color:var(--muted);margin-bottom:2rem}
+.sub-plan-features{list-style:none;margin-bottom:2rem}
+.sub-plan-features li{font-size:0.75rem;line-height:1.6;color:var(--cream);opacity:0.7;padding:0.4rem 0;border-bottom:1px solid var(--border);display:flex;gap:0.7rem;align-items:center}
+.sub-plan-features li::before{content:'✦';color:var(--gold);font-size:0.5rem;flex-shrink:0}
+.sub-btn{width:100%;padding:0.9rem;border:1px solid var(--gold);background:transparent;color:var(--gold);font-family:'Josefin Sans',sans-serif;font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;cursor:none;transition:all 0.3s}
+.sub-btn:hover,.sub-plan.featured .sub-btn{background:var(--gold);color:var(--dark)}
+
+/* NEWSLETTER */
+#newsletter{background:linear-gradient(135deg,var(--roast) 0%,var(--espresso) 100%);text-align:center;padding:5rem 4rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.newsletter-title{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,4vw,3rem);color:var(--cream);margin-bottom:1rem}
+.newsletter-title em{color:var(--gold);font-style:italic}
+.newsletter-desc{font-size:0.8rem;line-height:1.8;color:var(--cream);opacity:0.55;max-width:400px;margin:0 auto 2.5rem}
+.newsletter-form{display:flex;max-width:460px;margin:0 auto}
+.newsletter-input{flex:1;padding:1rem 1.5rem;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-right:none;color:var(--cream);font-family:'Josefin Sans',sans-serif;font-size:0.75rem;letter-spacing:0.1em;outline:none;transition:border-color 0.3s}
+.newsletter-input::placeholder{color:var(--muted)}
+.newsletter-input:focus{border-color:var(--gold)}
+.newsletter-submit{background:var(--gold);color:var(--dark);border:none;font-family:'Josefin Sans',sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;padding:1rem 1.8rem;cursor:none;transition:background 0.3s;white-space:nowrap}
+.newsletter-submit:hover{background:var(--gold-light)}
+
+/* FOOTER */
+footer{background:var(--dark);padding:4rem 4rem 2rem;border-top:1px solid var(--border)}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:4rem;margin-bottom:3rem}
+.footer-brand .logo{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;letter-spacing:0.35em;color:var(--gold);display:block;margin-bottom:1rem}
+.footer-tagline{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:0.9rem;color:var(--cream);opacity:0.5;line-height:1.6;max-width:220px}
+.footer-col h5{font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:0.8rem}
+.footer-links a{font-size:0.73rem;color:var(--cream);opacity:0.5;text-decoration:none;transition:all 0.2s;cursor:none}
+.footer-links a:hover{opacity:1;color:var(--gold)}
+.footer-bottom{padding-top:2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.footer-copy{font-size:0.65rem;color:var(--muted);letter-spacing:0.1em}
+.footer-social{display:flex;gap:1.5rem}
+.footer-social a{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color 0.2s;cursor:none}
+.footer-social a:hover{color:var(--gold)}
+
+/* ANIMATIONS */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 0.8s ease,transform 0.8s cubic-bezier(.22,1,.36,1)}
+.reveal.visible{opacity:1;transform:none}
+.reveal-delay-1{transition-delay:0.1s}
+.reveal-delay-2{transition-delay:0.2s}
+.reveal-delay-3{transition-delay:0.3s}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes scrollPulse{0%,100%{opacity:0.3;transform:scaleY(1)}50%{opacity:1;transform:scaleY(0.6)}}
+@keyframes floatBean{
+  0%{transform:translateY(100vh) rotate(0deg);opacity:0}
+  10%{opacity:1}
+  90%{opacity:0.5}
+  100%{transform:translateY(-100px) rotate(720deg);opacity:0}
+}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+  #process{grid-template-columns:1fr;gap:3rem;padding:4rem 3rem}
+  .products-grid{grid-template-columns:repeat(2,1fr)}
+  .subscription-grid{grid-template-columns:repeat(2,1fr)}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:2.5rem}
+  .origins-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  nav{padding:1.2rem 1.5rem}
+  .nav-links,.nav-cta{display:none}
+  #hero{padding:0 1.5rem}
+  .hero-title{font-size:clamp(3rem,12vw,4rem)}
+  section{padding:4rem 1.5rem}
+  .products-grid{grid-template-columns:1fr}
+  .subscription-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr;gap:2rem}
+  .footer-bottom{flex-direction:column;text-align:center}
+  .newsletter-form{flex-direction:column}
+  .newsletter-input{border-right:1px solid var(--border);border-bottom:none}
+  .origins-grid{grid-template-columns:1fr}
+  .stats-bar{padding:2rem 1.5rem}
+  .tab-filter{flex-wrap:wrap}
+  .tab-btn{border-right:none;border-bottom:1px solid var(--border)}
+  .cursor,.cursor-ring{display:none}
+  body{cursor:auto}
+  a,button{cursor:pointer}
+}
+@media(max-width:480px){
+  .hero-actions{flex-direction:column;align-items:flex-start}
+  .stat-num{font-size:2rem}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">KŌH<em>I</em></a>
+  <ul class="nav-links">
+    <li><a href="#products">Produk</a></li>
+    <li><a href="#origins">Origins</a></li>
+    <li><a href="#process">Proses</a></li>
+    <li><a href="#subscription">Langganan</a></li>
+  </ul>
+  <a href="#subscription" class="nav-cta">Berlangganan</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg">
+    <img src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=1800&q=85&auto=format" alt="Biji kopi arabika premium" loading="eager"/>
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="floating-beans" id="floatingBeans"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Single Origin · Hand Roasted · Artisan</div>
+    <h1 class="hero-title">Rasa yang<br><em>Tak Terlupakan</em></h1>
+    <p class="hero-subtitle">Dari kebun terpilih di dataran tinggi Nusantara, kami meracik kopi dengan penuh presisi dan cinta. Setiap cangkir adalah perjalanan rasa yang dalam.</p>
+    <div class="hero-actions">
+      <a href="#products" class="btn-primary">Jelajahi Koleksi</a>
+      <a href="#process" class="btn-ghost">Cerita Kami</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item reveal"><div class="stat-num" data-count="12">0</div><div class="stat-label">Jenis Origin</div></div>
+  <div class="stat-item reveal reveal-delay-1"><div class="stat-num" data-count="4800">0</div><div class="stat-label">Pelanggan Aktif</div></div>
+  <div class="stat-item reveal reveal-delay-2"><div class="stat-num" data-count="7">0</div><div class="stat-label">Tahun Pengalaman</div></div>
+  <div class="stat-item reveal reveal-delay-3"><div class="stat-num" data-count="98">0</div><div class="stat-label">% Kepuasan Pelanggan</div></div>
+</div>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="products-header reveal">
+    <div class="products-intro">
+      <div class="section-eyebrow">Koleksi Pilihan</div>
+      <h2 class="section-title">Temukan Kopi <em>Sempurna</em> Anda</h2>
+    </div>
+    <p class="products-desc">Setiap biji dipilih dengan teliti dari kebun terbaik. Kami hanya bekerja dengan petani yang menerapkan praktik pertanian berkelanjutan dan etis.</p>
+  </div>
+
+  <div class="tab-filter reveal">
+    <button class="tab-btn active" data-filter="all">Semua</button>
+    <button class="tab-btn" data-filter="light">Light Roast</button>
+    <button class="tab-btn" data-filter="medium">Medium Roast</button>
+    <button class="tab-btn" data-filter="dark">Dark Roast</button>
+  </div>
+
+  <div class="products-grid" id="productsGrid">
+    <!-- Product 1: Gayo Arabica -->
+    <div class="product-card reveal" data-roast="light">
+      <div class="product-img">
+        <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&q=80&auto=format" alt="Gayo Arabica biji kopi" loading="lazy"/>
+      </div>
+      <div class="product-badge">Terlaris</div>
+      <div class="product-overlay">
+        <button class="product-overlay-btn">Tambah ke Keranjang</button>
+      </div>
+      <div class="product-info">
+        <div class="product-origin">Aceh, Indonesia</div>
+        <h3 class="product-name">Gayo Arabica<br>Light Roast</h3>
+        <div class="roast-indicator">
+          <span class="roast-label">Light</span>
+          <div class="roast-bar"><div class="roast-fill" style="width:30%"></div></div>
+          <span class="roast-label">Dark</span>
+        </div>
+        <p class="product-desc">Keasaman jeruk bergamot, aroma bunga melati, dan rasa akhir cokelat putih yang lembut. Roasting ringan untuk mempertahankan karakter asli biji.</p>
+        <div class="product-footer">
+          <div class="product-price"><sub>Rp</sub>89.000</div>
+          <div class="product-tags"><span class="product-tag">250g</span><span class="product-tag">Light</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product 2: Flores Bajawa -->
+    <div class="product-card reveal reveal-delay-1" data-roast="medium">
+      <div class="product-img">
+        <img src="https://images.unsplash.com/photo-1511537190424-bbbab87ac5eb?w=600&q=80&auto=format" alt="Flores Bajawa biji kopi" loading="lazy"/>
+      </div>
+      <div class="product-overlay">
+        <button class="product-overlay-btn">Tambah ke Keranjang</button>
+      </div>
+      <div class="product-info">
+        <div class="product-origin">Flores, Indonesia</div>
+        <h3 class="product-name">Bajawa Medium<br>Roast</h3>
+        <div class="roast-indicator">
+          <span class="roast-label">Light</span>
+          <div class="roast-bar"><div class="roast-fill" style="width:55%"></div></div>
+          <span class="roast-label">Dark</span>
+        </div>
+        <p class="product-desc">Rasa karamel manis, hazelnut, dan sedikit vanilla dengan body penuh. Karakter kopi Flores yang unik, cocok untuk metode pour-over.</p>
+        <div class="product-footer">
+          <div class="product-price"><sub>Rp</sub>95.000</div>
+          <div class="product-tags"><span class="product-tag">250g</span><span class="product-tag">Medium</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product 3: Toraja Kalosi -->
+    <div class="product-card reveal reveal-delay-2" data-roast="dark">
+      <div class="product-img">
+        <img src="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=600&q=80&auto=format" alt="Toraja Kalosi biji kopi dark roast" loading="lazy"/>
+      </div>
+      <div class="product-badge">Eksklusif</div>
+      <div class="product-overlay">
+        <button class="product-overlay-btn">Tambah ke Keranjang</button>
+      </div>
+      <div class="product-info">
+        <div class="product-origin">Sulawesi, Indonesia</div>
+        <h3 class="product-name">Toraja Kalosi<br>Dark Roast</h3>
+        <div class="roast-indicator">
+          <span class="roast-label">Light</span>
+          <div class="roast-bar"><div class="roast-fill" style="width:85%"></div></div>
+          <span class="roast-label">Dark</span>
+        </div>
+        <p class="product-desc">Intensitas tinggi dengan catatan cokelat gelap, tembakau lembut, dan rempah-rempah eksotis. Pilihan sempurna untuk espresso yang memukau.</p>
+        <div class="product-footer">
+          <div class="product-price"><sub>Rp</sub>115.000</div>
+          <div class="product-tags"><span class="product-tag">250g</span><span class="product-tag">Dark</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORIGINS -->
+<section id="origins">
+  <div class="reveal">
+    <div class="section-eyebrow">Asal Usul</div>
+    <h2 class="section-title">Dari Bumi <em>Nusantara</em></h2>
+    <p style="font-size:0.82rem;line-height:1.9;opacity:0.55;max-width:520px">Kami menelusuri setiap biji hingga ke sumbernya — kebun-kebun di ketinggian yang menghasilkan karakter rasa paling unik di dunia.</p>
+  </div>
+  <div class="origins-grid">
+    <div class="origin-card reveal reveal-delay-1">
+      <img src="https://images.unsplash.com/photo-1498804103079-a6351b050096?w=600&q=80&auto=format" alt="Kebun kopi Aceh Gayo" loading="lazy"/>
+      <div class="origin-info">
+        <div class="origin-region">Aceh · Sumatera</div>
+        <div class="origin-name">Dataran Tinggi Gayo</div>
+        <p class="origin-desc">Dikelilingi hutan hujan tropis dengan curah hujan yang ideal. Metode pengolahan natural dan honey menghasilkan kompleksitas rasa yang luar biasa.</p>
+        <div class="origin-elevation">1.200 – 1.600 mdpl</div>
+      </div>
+    </div>
+    <div class="origin-card reveal reveal-delay-2">
+      <img src="https://images.unsplash.com/photo-1504630083234-14187a9df0f5?w=600&q=80&auto=format" alt="Kebun kopi Flores Bajawa" loading="lazy"/>
+      <div class="origin-info">
+        <div class="origin-region">Flores · NTT</div>
+        <div class="origin-name">Bajawa & Manggarai</div>
+        <p class="origin-desc">Tanah vulkanik yang kaya mineral memberikan kedalaman rasa unik. Petani lokal menjaga tradisi panen manual yang menjamin kualitas setiap biji.</p>
+        <div class="origin-elevation">1.100 – 1.500 mdpl</div>
+      </div>
+    </div>
+    <div class="origin-card reveal reveal-delay-3">
+      <img src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=600&q=80&auto=format" alt="Kebun kopi Toraja Sulawesi" loading="lazy"/>
+      <div class="origin-info">
+        <div class="origin-region">Sulawesi · Toraja</div>
+        <div class="origin-name">Kalosi & Sa'dan</div>
+        <p class="origin-desc">Microclimate pegunungan Toraja menciptakan biji dengan body tebal dan karakter yang tak tertandingi. Warisan budaya kopi berabad-abad.</p>
+        <div class="origin-elevation">1.400 – 1.900 mdpl</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="process-visual reveal">
+    <div class="process-img-grid">
+      <div>
+        <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&q=80&auto=format" alt="Panen biji kopi" loading="lazy"/>
+        <div class="process-img-label">01 · Panen</div>
+      </div>
+      <div>
+        <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=400&q=80&auto=format" alt="Seleksi biji kopi" loading="lazy"/>
+        <div class="process-img-label">02 · Seleksi</div>
+      </div>
+      <div>
+        <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&q=80&auto=format" alt="Roasting kopi" loading="lazy"/>
+        <div class="process-img-label">03 · Roasting</div>
+      </div>
+      <div>
+        <img src="https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?w=400&q=80&auto=format" alt="Packaging kopi premium" loading="lazy"/>
+        <div class="process-img-label">04 · Packaging</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-eyebrow reveal">Proses Kami</div>
+    <h2 class="section-title reveal">Standar yang<br><em>Tidak Pernah Kompromi</em></h2>
+    <div class="process-steps">
+      <div class="process-step reveal reveal-delay-1">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h4>Seleksi Biji Berkualitas Tinggi</h4>
+          <p>Kami hanya memilih biji grade specialty (skor Q ≥ 80) langsung dari petani mitra yang dipercaya. Hubungan langsung memastikan kualitas terjaga dan petani mendapat harga adil.</p>
+        </div>
+      </div>
+      <div class="process-step reveal reveal-delay-2">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h4>Roasting dengan Presisi Ilmiah</h4>
+          <p>Setiap batch di-roast dalam jumlah kecil menggunakan profil suhu yang dikembangkan selama bertahun-tahun. Roaster berpengalaman kami memastikan konsistensi sempurna di setiap cangkir.</p>
+        </div>
+      </div>
+      <div class="process-step reveal reveal-delay-3">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h4>Dikirim Segar ke Pintu Anda</h4>
+          <p>Kami mengemas kopi dalam 24 jam setelah roasting dan mengirimnya langsung. Valve degassing premium memastikan kesegaran optimal hingga ke tangan Anda.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="testimonials-header">
+    <div class="section-eyebrow" style="justify-content:center">Ulasan Pelanggan</div>
+    <h2 class="section-title reveal">Yang Mereka <em>Rasakan</em></h2>
+  </div>
+  <div class="testimonials-track">
+    <div class="testimonial-card">
+      <div class="testimonial-stars">★★★★★</div>
+      <p class="testimonial-text">"Gayo Arabica dari KŌHI benar-benar mengubah cara saya menikmati pagi. Aroma bunga yang muncul saat brewing adalah pengalaman yang tak terlupakan."</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">AR</div>
+        <div><div class="testimonial-name">Arinda Rahmawati</div><div class="testimonial-role">Coffee Enthusiast · Jakarta</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars">★★★★★</div>
+      <p class="testimonial-text">"Sebagai barista profesional, saya sangat selektif soal biji kopi. Toraja Kalosi memberikan espresso dengan crema yang luar biasa dan rasa yang kompleks."</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">BP</div>
+        <div><div class="testimonial-name">Bintang Pratama</div><div class="testimonial-role">Head Barista · Bandung</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars">★★★★★</div>
+      <p class="testimonial-text">"Paket langganan bulanan adalah keputusan terbaik yang pernah saya buat. Kopi selalu tiba segar dan layanan pelanggannya sangat responsif."</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">DS</div>
+        <div><div class="testimonial-name">Dinda Septiana</div><div class="testimonial-role">WFH Profesional · Surabaya</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars">★★★★★</div>
+      <p class="testimonial-text">"Flores Bajawa Medium Roast adalah kopi pertama yang membuat saya beralih dari kopi instan. Rasa karamel dan hazelnut-nya sungguh menawan."</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">MF</div>
+        <div><div class="testimonial-name">Muhammad Fauzan</div><div class="testimonial-role">Software Engineer · Yogyakarta</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars">★★★★★</div>
+      <p class="testimonial-text">"Packaging-nya sangat premium dan mewah. Saya sering menjadikannya hadiah untuk rekan bisnis dan selalu mendapat pujian atas selera saya."</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">LW</div>
+        <div><div class="testimonial-name">Lia Wulandari</div><div class="testimonial-role">Pengusaha · Medan</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUBSCRIPTION -->
+<section id="subscription">
+  <div class="reveal">
+    <div class="section-eyebrow">Program Langganan</div>
+    <h2 class="section-title">Kopi Segar, <em>Setiap Bulan</em></h2>
+    <p style="font-size:0.82rem;line-height:1.9;opacity:0.55;max-width:500px;margin-top:0.5rem">Berlangganan dan hemat hingga 20%. Biji kopi fresh roast dikirim langsung ke rumah Anda sesuai jadwal yang Anda pilih.</p>
+  </div>
+  <div class="subscription-grid">
+    <div class="sub-plan reveal reveal-delay-1">
+      <div class="sub-plan-name">Pemula</div>
+      <div class="sub-plan-weight">250g / bulan</div>
+      <div class="sub-plan-price">Rp<span>79</span><small>.000</small></div>
+      <div class="sub-plan-freq">per bulan</div>
+      <ul class="sub-plan-features">
+        <li>1 bag 250g pilihan kami</li>
+        <li>Gratis ongkir ke seluruh Indonesia</li>
+        <li>Brew guide eksklusif</li>
+        <li>Bisa cancel kapan saja</li>
+      </ul>
+      <button class="sub-btn">Mulai Berlangganan</button>
+    </div>
+    <div class="sub-plan featured reveal reveal-delay-2">
+      <div class="sub-plan-name">Penikmat</div>
+      <div class="sub-plan-weight">500g / bulan</div>
+      <div class="sub-plan-price">Rp<span>145</span><small>.000</small></div>
+      <div class="sub-plan-freq">per bulan · hemat Rp33.000</div>
+      <ul class="sub-plan-features">
+        <li>2 bag 250g berbeda origin</li>
+        <li>Gratis ongkir prioritas</li>
+        <li>Akses early release produk baru</li>
+        <li>Tasting notes & pairing guide</li>
+        <li>Diskon 10% untuk pembelian tambahan</li>
+      </ul>
+      <button class="sub-btn">Mulai Berlangganan</button>
+    </div>
+    <div class="sub-plan reveal reveal-delay-3">
+      <div class="sub-plan-name">Kolektor</div>
+      <div class="sub-plan-weight">1kg / bulan</div>
+      <div class="sub-plan-price">Rp<span>265</span><small>.000</small></div>
+      <div class="sub-plan-freq">per bulan · hemat Rp95.000</div>
+      <ul class="sub-plan-features">
+        <li>4 bag 250g rare & exclusive origins</li>
+        <li>Gratis ongkir same-day (Jabodetabek)</li>
+        <li>Undangan cupping session bulanan</li>
+        <li>Roast profile custom request</li>
+        <li>Diskon 15% + akses member VIP</li>
+      </ul>
+      <button class="sub-btn">Mulai Berlangganan</button>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section id="newsletter" style="padding:5rem 4rem">
+  <div class="newsletter-title reveal">Bergabunglah dengan<br><em>Komunitas KŌHI</em></div>
+  <p class="newsletter-desc reveal">Dapatkan tips brewing, rekomendasi biji kopi terbaru, dan penawaran eksklusif langsung di inbox Anda.</p>
+  <div class="newsletter-form reveal">
+    <input type="email" class="newsletter-input" placeholder="alamat@email.com"/>
+    <button class="newsletter-submit">Daftar Sekarang</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="logo">KŌHI</span>
+      <p class="footer-tagline">"Setiap cangkir adalah undangan untuk memperlambat langkah dan menikmati momen."</p>
+    </div>
+    <div class="footer-col">
+      <h5>Produk</h5>
+      <ul class="footer-links">
+        <li><a href="#products">Gayo Arabica</a></li>
+        <li><a href="#products">Flores Bajawa</a></li>
+        <li><a href="#products">Toraja Kalosi</a></li>
+        <li><a href="#subscription">Paket Langganan</a></li>
+        <li><a href="#">Gift Set</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Informasi</h5>
+      <ul class="footer-links">
+        <li><a href="#process">Tentang Kami</a></li>
+        <li><a href="#">Blog & Resep</a></li>
+        <li><a href="#">Keberlanjutan</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Karir</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Kontak</h5>
+      <ul class="footer-links">
+        <li><a href="mailto:hello@kohi.id">hello@kohi.id</a></li>
+        <li><a href="#">+62 811-2345-6789</a></li>
+        <li><a href="#">Jakarta Selatan, Indonesia</a></li>
+        <li><a href="#">Live Chat</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 KŌHI. Semua hak dilindungi.</div>
+    <div class="footer-social">
+      <a href="#">Instagram</a>
+      <a href="#">TikTok</a>
+      <a href="#">WhatsApp</a>
+      <a href="#">Tokopedia</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx = 0, my = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
+  setTimeout(() => {
+    cursorRing.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
+  }, 80);
+});
+document.querySelectorAll('a,button').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform += ' scale(2)'; cursorRing.style.opacity = '1'; });
+  el.addEventListener('mouseleave', () => { cursorRing.style.opacity = '0.4'; });
+});
+
+// Navbar scroll
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 60));
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+reveals.forEach(el => observer.observe(el));
+
+// Counter animation
+function animateCounter(el, target, suffix = '') {
+  const dur = target >= 1000 ? 2000 : 1200;
+  const start = performance.now();
+  const update = t => {
+    const p = Math.min((t - start) / dur, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(ease * target).toLocaleString('id-ID') + (p >= 1 ? suffix : '');
+    if (p < 1) requestAnimationFrame(update);
+  };
+  requestAnimationFrame(update);
+}
+const counterObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const el = e.target.querySelector('[data-count]');
+      if (el) {
+        const t = parseInt(el.dataset.count);
+        const s = t === 98 ? '%' : t === 4800 ? '+' : '';
+        animateCounter(el, t, s);
+      }
+      counterObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('.stat-item').forEach(el => counterObs.observe(el));
+
+// Tab filter
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function () {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    const filter = this.dataset.filter;
+    document.querySelectorAll('.product-card').forEach(card => {
+      if (filter === 'all' || card.dataset.roast === filter) {
+        card.style.display = '';
+        setTimeout(() => card.classList.add('visible'), 10);
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  });
+});
+
+// Newsletter
+document.querySelector('.newsletter-submit').addEventListener('click', function () {
+  const input = document.querySelector('.newsletter-input');
+  if (input.value && input.value.includes('@')) {
+    this.textContent = 'Berhasil! ✦';
+    this.style.background = '#3D6B3D';
+    input.value = '';
+    setTimeout(() => { this.textContent = 'Daftar Sekarang'; this.style.background = ''; }, 3000);
+  } else {
+    input.style.borderColor = 'var(--gold)';
+    input.placeholder = 'Masukkan email yang valid';
+    setTimeout(() => { input.style.borderColor = ''; input.placeholder = 'alamat@email.com'; }, 2000);
+  }
+});
+
+// Product & subscription buttons
+document.querySelectorAll('.product-overlay-btn, .sub-btn').forEach(btn => {
+  btn.addEventListener('click', function () {
+    const orig = this.textContent;
+    this.textContent = 'Ditambahkan ✦';
+    setTimeout(() => this.textContent = orig, 2000);
+  });
+});
+
+// Floating beans in hero
+const beansContainer = document.getElementById('floatingBeans');
+for (let i = 0; i < 15; i++) {
+  const bean = document.createElement('div');
+  bean.classList.add('bean');
+  const size = 8 + Math.random() * 12;
+  bean.style.cssText = `
+    width:${size}px;
+    height:${size * 0.6}px;
+    left:${Math.random() * 100}%;
+    animation-duration:${8 + Math.random() * 12}s;
+    animation-delay:${-Math.random() * 15}s;
+    opacity:${0.03 + Math.random() * 0.07};
+    border-radius:50%;
+    background:rgba(201,168,76,0.15);
+    transform:rotate(${Math.random() * 360}deg);
+  `;
+  beansContainer.appendChild(bean);
+}
+</script>
+</body>
+</html>
